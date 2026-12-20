@@ -3,15 +3,9 @@
 
 NOTICE. The RAM image of the sensor hub inside the S9's Broadcom BCM4775 B0 GNSS chip, which the chip's ROM takes over
 SPI at every power-up and then runs: Samsung's sensor-hub application ("bcm_sensorhub_a1"). It belongs to its owners and is not
-licensed by this repository (LICENSE, item 5); its terms are still to verify. Not kept in this repository (it was, from 5 to 7 Nov 2026; the
-earlier commits still hold it).
+licensed by this repository (LICENSE, item 5); its terms are still to verify.
 
-**Not in this repository.** Only this README and `SHA256SUMS` are tracked; the files themselves are fetched, and checked
-against `SHA256SUMS`, by `tools/fetch-firmware.sh` (from your own copy with `--from DIR`, else from the pinned public
-community vendor trees it names; `--check` only verifies). `userland/build.sh` (`DEVICE=starlte`, the default for a kernel
-configured for the S9) runs it for you when a file is missing and puts the file into the 16.5 image's `fw/`; for iOS 27
-`tools/ios27/s9/make-boot-image.sh` puts it into the boot image's device tree (`/scion-firmware`) by default. Both stop
-with what to do if a file cannot be had.
+**In this repository** (again since 20 Dec 2026; they were fetched from the community vendor trees from 7 Nov to 20 Dec 2026). The files are tracked beside `SHA256SUMS`, so a clone builds without the network and without any other organisation's repository. `tools/fetch-firmware.sh --check` verifies them against the sums, and the script can still make any of them again from your own copy (`--from DIR`) or from the pinned public vendor trees it names.
 
 `tools/fetch-firmware.sh` makes this file from Samsung's kernel header (Source, below: pinned at that kernel commit, or a copy
 of `bbd_patch_file_star.h` given with `--from DIR`, or the finished file there): the hex of the blob, turned back into its bytes.

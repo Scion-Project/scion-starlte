@@ -4,8 +4,9 @@
 # (iOS 16.5: every file into the image's fw/; DEVICE=starlte, the default for a kernel configured for the S9) and the iOS 27
 # root and boot image (tools/ios27/fullroot/firmware.sh: Wi-Fi and Bluetooth onto the root, the sensor hub into the boot image).
 #
-# The files are Samsung's and Broadcom's and are NOT kept in this repository (only their sha256 sums are: the
-# SHA256SUMS of each firmware/ directory). This script gets exactly the files those sums name, from one of
+# The files are Samsung's and Broadcom's and ARE kept in this repository, unchanged, beside the SHA256SUMS of each firmware/
+# directory: a clone has them, and this script then only verifies them and downloads nothing. It can also make exactly
+# the files those sums name again (a file missing or changed, or --force), from one of
 #
 #   1. a directory of your own, --from DIR (repeatable): the phone's /vendor/firmware pulled with adb, a mounted or
 #      unpacked vendor partition of your own phone or of your own firmware package, or a checkout of a LineageOS
@@ -202,7 +203,8 @@ if [ ${#MISSING[@]} -gt 0 ]; then
 	for m in "${MISSING[@]}"; do echo "  $m" >&2; done
 	cat >&2 <<EOF
 
-The vendor firmware is not stored in this repository. Either
+The vendor firmware is kept in this repository, so a clean checkout has every file: 'git checkout -- firmware' puts
+back one that was removed or changed. To make the files again from another source instead, either
   - let this script download it (needs network, and these pinned public sources reachable:
     github.com/$STARLTE_REPO @ ${STARLTE_REV:0:12},
     github.com/$COMMON_REPO @ ${COMMON_REV:0:12},

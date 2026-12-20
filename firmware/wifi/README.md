@@ -3,13 +3,9 @@
 
 NOTICE. Broadcom's firmware, NVRAM and regulatory data for the BCM4361 radio module of the Galaxy S9 (made by Murata or
 by Samsung Electro-Mechanics, SEMCO), as Samsung ships them. They belong to their owners and are not licensed by this
-repository (LICENSE, item 5); their terms are still to verify. Not kept in this repository (they were, from 2 Nov to
-7 Nov 2026; the earlier commits still hold them): the files are fetched unchanged.
+repository (LICENSE, item 5); their terms are still to verify.
 
-**Not in this repository.** Only this README and `SHA256SUMS` are tracked; the files themselves are fetched, and checked
-against `SHA256SUMS`, by `tools/fetch-firmware.sh` (from your own copy with `--from DIR`, else from the pinned public
-community vendor trees it names; `--check` only verifies). `userland/build.sh` with `DEVICE=starlte` runs it for you when
-a file is missing (kernel repository, `tools/` and `userland/build.sh`), and stops with what to do if a file cannot be had.
+**In this repository** (again since 20 Dec 2026; they were fetched from the community vendor trees from 7 Nov to 20 Dec 2026). The files are tracked beside `SHA256SUMS`, so a clone builds without the network and without any other organisation's repository. `tools/fetch-firmware.sh --check` verifies them against the sums, and the script can still make any of them again from your own copy (`--from DIR`) or from the pinned public vendor trees it names.
 
 Source: the LineageOS 24 vendor image for starlte, `/vendor/firmware/` (the same files, by SHA-1, as
 `proprietary-files.txt` of LineageOS's `device_samsung_exynos9810-common` lists, and as the user's own phone's VENDOR

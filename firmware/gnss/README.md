@@ -5,11 +5,7 @@ NOTICE. The code of the BCM4775 B0's GNSS baseband ("ESW", `esw3_dev:4775_B0@394
 baseband's RAM through its boot ROM before the measurement engine can run. It belongs to Broadcom and is not licensed by
 this repository (LICENSE, item 5).
 
-**Not in this repository.** Only this README and `SHA256SUMS` are tracked. `tools/fetch-firmware.sh` cuts the three
-pieces out of Broadcom's `gpsd` (Samsung's Android vendor partition, `vendor/bin/hw/gpsd`, "LHD2 ver. 108.20.545200"):
-from your own copy with `--from DIR` (any file named `gpsd` under DIR is tried), else from the pinned public vendor tree
-(exynos9810-common, the same `gpsd` the S9, S9+ and Note 9 carry). Each piece is checked against `SHA256SUMS`; nothing
-else of `gpsd` is kept.
+**In this repository** (again since 20 Dec 2026; they were fetched from the community vendor trees from 7 Nov to 20 Dec 2026). The files are tracked beside `SHA256SUMS`, so a clone builds without the network and without any other organisation's repository. `tools/fetch-firmware.sh --check` verifies them against the sums, and the script can still make any of them again from your own copy (`--from DIR`) or from the pinned public vendor trees it names.
 
 | File | Baseband address | Size | In gpsd |
 |---|---|---|---|
