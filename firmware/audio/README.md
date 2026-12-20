@@ -1,14 +1,9 @@
 <!-- SPDX-License-Identifier: MIT-0 -->
 # The Galaxy S9's audio firmware (prebuilt, Samsung's)
 
-Samsung's own binaries, not kept in this repository (they were, until 7 Nov 2026; the earlier commits still hold them).
+Samsung's own binaries, as Samsung ships them. They belong to their owners and are not licensed by this repository.
 
-**Not in this repository.** Only this README and `SHA256SUMS` are tracked; the files themselves are fetched, and checked
-against `SHA256SUMS`, by `tools/fetch-firmware.sh` (from your own copy with `--from DIR`, else from the pinned public
-community vendor trees it names; `--check` only verifies). `userland/build.sh` with `DEVICE=starlte` runs it for you when
-a file is missing (kernel repository, `tools/` and `userland/build.sh`), and stops with what to do if a file cannot be had.
-`userland/build.sh` with `DEVICE=starlte` puts every file of `firmware/` (but the READMEs and `SHA256SUMS`) into `fw/` of the root image, where the kernel's
-drivers find them (`hakios_image_file("fw", name)`).
+**In this repository** (again since 20 Dec 2026; they were fetched from the community vendor trees from 7 Nov to 20 Dec 2026). The files are tracked beside `SHA256SUMS`, so a clone builds without the network and without any other organisation's repository. `tools/fetch-firmware.sh --check` verifies them against the sums, and the script can still make any of them again from your own copy (`--from DIR`) or from the pinned public vendor trees it names.
 
 The files are the ones of ExyHyperBrick's LineageOS vendor trees, branch `lineage-24.0`, `proprietary/vendor/firmware/`
 (the phone's `/vendor/firmware`): [`proprietary_vendor_samsung_starlte`](https://github.com/ExyHyperBrick/proprietary_vendor_samsung_starlte) and, for `dsm.bin` and the codec's

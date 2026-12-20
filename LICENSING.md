@@ -25,6 +25,6 @@ The full per-file list is in the pull request that introduced this file, and eve
 - Anything not listed above, and any file that has no explicit `SPDX-License-Identifier: MIT-0` tag, stays under the repository's existing licence, as before.
 - `uefi/files/*`: changes to Project Silicium's Mu-Silicium, BSD-2-Clause-Patent.
 - `prebuilt/*`: Mu-Silicium builds (BSD-2-Clause, BSD-2-Clause-Patent, GPL-2.0 for the Carbon Hypervisor) and AOSP's `mkbootimg.py` (Apache-2.0).
-- `firmware/*/SHA256SUMS`: checksum lists of Samsung's and Broadcom's firmware, which is not in this repository and not licensed by it.
+- `firmware/*/SHA256SUMS`: checksum lists of Samsung's and Broadcom's firmware. The firmware files beside them are in this repository unchanged and are not licensed by it.
 - `porting.toml`, `board.toml`, `SENSORS.md`: see the PR.
 

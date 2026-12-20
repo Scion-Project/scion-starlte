@@ -303,9 +303,9 @@ devices/starlte/mkimage.sh -s 300 fps_log=1 wifi=     # the same, a diagnostic a
 devices/starlte/mkimage.sh -s 300 -n cpus=2 bootcpu=2 # only these arguments, none of the defaults (a first run of something)
 ```
 
-The S9's vendor firmware (ABOX's, Wi-Fi's, Bluetooth's, the sensor hub's: `firmware/*/`) is not in this repository, only its
-sums. `tools/fetch-firmware.sh` fetches it and checks it (from your own copy with `--from DIR`, else from the public vendor
-trees pinned in the script), and the `DEVICE=starlte` step of `userland/build.sh` (taken from the kernel's `.config`
+The S9's vendor firmware (ABOX's, Wi-Fi's, Bluetooth's, the sensor hub's: `firmware/*/`) is in this repository, unchanged, beside its
+sums (again since 20 Dec 2026), so a clone builds without the network. `tools/fetch-firmware.sh` checks it, and can make it again
+(from your own copy with `--from DIR`, else from the public vendor trees pinned in the script), and the `DEVICE=starlte` step of `userland/build.sh` (taken from the kernel's `.config`
 by default, so the commands above need nothing more: `DEVICE=none` builds an image without it) runs it when a file is
 missing and puts every file into the image's `fw/`, where the drivers find them before they would look in the phone's
 own VENDOR partition; run it by hand to do that first, or `--check` to see what is missing. The video decoder's

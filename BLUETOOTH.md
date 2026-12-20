@@ -38,7 +38,7 @@ module's BCM4347B2 does not know it (status 01) and runs at 4 Mbaud without it.
 
 Broadcom's patch, one for each module maker: `bcm4361B2_murata.hcd` ("BCM4361B2 Crown 1QW ANT1") and
 `bcm4361B2_semco.hcd` ("BCM4361B2 Crown E32A ANT1"), about 106 KB each. The project names both (`firmware/bt/`, from
-the LineageOS 24 vendor image; its README has the sums, `tools/fetch-firmware.sh` fetches them, the files are not in the repository) and the phone has them in its VENDOR partition. At step 6 the
+the LineageOS 24 vendor image; its README has the sums, the files are in the repository beside it, and `tools/fetch-firmware.sh --check` verifies them) and the phone has them in its VENDOR partition. At step 6 the
 driver takes, in order: `fw/<bt_hcd>` if `bt_hcd=` names one there (a developer's own `fw-bt/`); then, for the module,
 `fw/bcm4361B2_<module>.hcd` (`userland/build.sh`, which puts both there: `DEVICE=starlte`, the default since 17 November
 2026 for a kernel configured for the S9) and, only when that is not there, the phone's own `/vendor/firmware/` and
