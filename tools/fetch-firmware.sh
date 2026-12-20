@@ -12,7 +12,8 @@
 #      vendor tree. DIR is searched recursively by file name; a file whose sum is not the pinned one is ignored.
 #   2. else the public community vendor trees, at the pinned commits below (GitHub, no login):
 #        ExyHyperBrick/proprietary_vendor_samsung_starlte            (the audio DSP's images)
-#        ExyHyperBrick/proprietary_vendor_samsung_exynos9810-common  (Wi-Fi, Bluetooth, DSM, the codec's DSP, the MFC's)
+#        ExyHyperBrick/proprietary_vendor_samsung_exynos9810-common  (Wi-Fi, Bluetooth, DSM, the codec's DSP, the MFC's, and
+#                                                                      gpsd, out of which the GNSS baseband's ESW is cut)
 #        ExyHyperBrick/android_kernel_samsung_exynos9810             (Samsung's GPL kernel: the sensor hub's image,
 #                                                                      as hex in a header file, turned into bytes here)
 #
@@ -21,7 +22,8 @@
 #
 #   tools/fetch-firmware.sh [--from DIR]... [--offline] [--check] [--force]
 #
-#   --from DIR  look in DIR first (also for bcm_sensorhub_a1.bin, or bbd_patch_file_star.h of Samsung's kernel)
+#   --from DIR  look in DIR first (also for bcm_sensorhub_a1.bin, or bbd_patch_file_star.h of Samsung's kernel, and for a
+#               file named gpsd, Samsung's vendor/bin/hw/gpsd, out of which the GNSS ESW pieces are cut)
 #   --offline   do not download: only --from and what is already in place
 #   --check     only verify what is in place against the sums (exit 1 if anything is missing or wrong)
 #   --force     replace files that are in place and right as well
@@ -40,6 +42,8 @@ KERNEL_REPO=ExyHyperBrick/android_kernel_samsung_exynos9810
 KERNEL_REV=e5906667068efe49ad6a5494296f77965f2e5c5e
 KERNEL_HDR=drivers/sensorhub/brcm/bbdpl/q_os/bbd_patch_file_star.h
 SHUB=bcm_sensorhub_a1.bin
+# The GNSS baseband's ESW (firmware/gnss/README.md): three pieces of Broadcom's gpsd, cut at fixed offsets
+GPSD_PATH=proprietary/vendor/bin/hw/gpsd
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 TOP=$(cd "$HERE/.." && pwd)
@@ -98,6 +102,29 @@ open(sys.argv[2], "wb").write(bytes.fromhex(hexdigits))
 PY
 }
 
+# NAME -> "offset size" in gpsd's file (LineageOS's gpsd, "LHD2 ver. 108.20.545200"; the sums say whether it is that one)
+esw_piece() {
+	case $1 in
+	gnss-esw-0-5fdf0.bin) echo "$((0x1abff0)) 528" ;;     # a4775_B0_ImageSegments[0], baseband 0x5fdf0
+	gnss-esw-1-78000.bin) echo "$((0x1ac200)) 25844" ;;   # a4775_B0_ImageSegments[1], baseband 0x78000
+	gnss-esw-2-5fff0.bin) echo "$((0x1abfe4)) 12" ;;      # the word gpsd writes last at 0x5fff0 (retain/jump variant)
+	*) return 1 ;;
+	esac
+}
+
+esw_from_gpsd() { # GPSD NAME OUT : the piece NAME of the file GPSD (1 if GPSD is too short for it)
+	local off size
+	read -r off size < <(esw_piece "$2") || return 1
+	python3 -I - "$1" "$off" "$size" "$3" <<'PY2'
+import sys
+data = open(sys.argv[1], "rb").read()
+off, size = int(sys.argv[2]), int(sys.argv[3])
+if len(data) < off + size:
+    sys.exit(1)
+open(sys.argv[4], "wb").write(data[off:off + size])
+PY2
+}
+
 fetch() { # URL OUT
 	curl -fsSL --retry 3 --connect-timeout 20 -o "$2" "$1"
 }
@@ -119,9 +146,20 @@ candidate() { # NAME WANT
 					HOW="$f (hex of its <Blob=>)"; return 0; fi
 			done < <(find "$d" -type f -name "$(basename "$KERNEL_HDR")" 2>/dev/null)
 		fi
+		if esw_piece "$name" >/dev/null; then
+			while IFS= read -r f; do
+				[ -n "$f" ] || continue
+				if esw_from_gpsd "$f" "$name" "$TMP/cand" 2>/dev/null && [ "$(sha "$TMP/cand")" = "$want" ]; then
+					HOW="$f (cut from gpsd)"; return 0; fi
+			done < <(find "$d" -type f -name gpsd 2>/dev/null)
+		fi
 	done
 	[ -z "$OFFLINE" ] || return 1
-	if [ "$name" = "$SHUB" ]; then
+	if esw_piece "$name" >/dev/null; then
+		[ -f "$TMP/gpsd" ] || fetch "$RAW/$COMMON_REPO/$COMMON_REV/$GPSD_PATH" "$TMP/gpsd" 2>/dev/null || { rm -f "$TMP/gpsd"; return 1; }
+		esw_from_gpsd "$TMP/gpsd" "$name" "$TMP/cand" 2>/dev/null || return 1
+		HOW="$RAW/$COMMON_REPO/$COMMON_REV/$GPSD_PATH (cut from gpsd)"
+	elif [ "$name" = "$SHUB" ]; then
 		fetch "$RAW/$KERNEL_REPO/$KERNEL_REV/$KERNEL_HDR" "$TMP/hdr" 2>/dev/null || return 1
 		shub_from_header "$TMP/hdr" "$TMP/cand" 2>/dev/null || return 1
 		HOW="$RAW/$KERNEL_REPO/$KERNEL_REV/$KERNEL_HDR (hex of its <Blob=>)"
@@ -171,7 +209,8 @@ The vendor firmware is not stored in this repository. Either
     github.com/$KERNEL_REPO @ ${KERNEL_REV:0:12}); or
   - point it at your own copy: tools/fetch-firmware.sh --from DIR, where DIR holds the phone's /vendor/firmware
     (adb pull /vendor/firmware DIR, or the unpacked VENDOR partition of your phone or of your own stock firmware
-    package) and, for the sensor hub, bcm_sensorhub_a1.bin or Samsung's kernel header $(basename "$KERNEL_HDR").
+    package) and, for the sensor hub, bcm_sensorhub_a1.bin or Samsung's kernel header $(basename "$KERNEL_HDR"),
+    and, for the GNSS baseband, the phone's vendor/bin/hw/gpsd.
     Only files with exactly the pinned sums are taken: the sums are of the LineageOS 24 vendor build of the S9,
     and a phone on another firmware build may carry other bytes under the same names. The builds stop without
     them rather than make an image without Wi-Fi, Bluetooth, the sensors or the video decoder.
